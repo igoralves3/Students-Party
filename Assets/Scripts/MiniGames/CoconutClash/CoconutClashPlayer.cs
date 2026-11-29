@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
 
 using UnityEngine.InputSystem.Users;
+using System.Runtime.InteropServices.ComTypes;
 
 public class CoconutClashPlayer : MonoBehaviour
 {
@@ -54,15 +55,22 @@ public class CoconutClashPlayer : MonoBehaviour
 
             if (playerInput.currentControlScheme == "Gamepad")
             {
+               
 
-                playerInput.actions["Left Stick"].started += OnMove;
+               // playerInput.actions["Left Stick"].started += OnMove;
+               // playerInput.actions["Left Stick"].canceled +=ctx => { speedX = 0f; speedY = 0f; };
+                
 
-                playerInput.actions["D-Pad"].started += OnMove;
+//                playerInput.actions["D-Pad"].started += OnMove;
 
-                playerInput.actions["Space"].started += OnSpacePress;
+
+               // playerInput.actions["D-Pad"].canceled += ctx => { speedX = 0f; speedY = 0f; };
+                
+                playerInput.actions["Space"].performed += OnSpacePress;
             }
             else
             {
+                /*
                 playerInput.actions["Up"].started += OnMoveUp;
                 playerInput.actions["Up"].canceled += ctx => { speedX = 0f; speedY = 0f; };
 
@@ -76,6 +84,7 @@ public class CoconutClashPlayer : MonoBehaviour
                 playerInput.actions["Right"].canceled += ctx => { speedX = 0f; speedY = 0f; };
 
                 playerInput.actions["Space"].started += OnSpacePress;
+                */
             }
         }
     }
@@ -132,7 +141,8 @@ public class CoconutClashPlayer : MonoBehaviour
         waitThrowFrames = 0;
         canThrow = true;
 
-       
+       speedX = 0;
+        speedY = 0;
     }
 
     private void OnMoveUp(InputAction.CallbackContext ctx)
@@ -205,21 +215,93 @@ public class CoconutClashPlayer : MonoBehaviour
         }
     }
 
+    private void OnMoveUp()
+    {
+
+        if (PlayerNumber == 1 || PlayerNumber == 2)
+        {
+            if (transform.position.y <= 2)
+            {
+                speedY = 2f;
+                //transform.position += Vector3.up * 5f * Time.deltaTime;
+            }
+            else
+            {
+
+                speedY = 0f;
+            }
+        }
+
+    }
+
+    private void OnMoveDown()
+    {
+        if (PlayerNumber == 1 || PlayerNumber == 2)
+        {
+            if (transform.position.y >= -2)
+            {
+                speedY = -2f;
+                // transform.position -= Vector3.up * Time.deltaTime;
+            }
+            else
+            {
+
+                speedY = 0f;
+            }
+        }
+    }
+
+    private void OnMoveLeft()
+    {
+        if (PlayerNumber == 3 || PlayerNumber == 4)
+        {
+            if (transform.position.x >= -2)
+            {
+                speedX = -2f;
+                // transform.position -= Vector3.right * Time.deltaTime;
+            }
+            else
+            {
+
+                speedX = 0f;
+            }
+        }
+    }
+
+    private void OnMoveRight()
+    {
+        if (PlayerNumber == 3 || PlayerNumber == 4)
+        {
+            if (transform.position.x <= 2)
+            {
+                speedX = 2f;
+                ///transform.position += Vector3.right * Time.deltaTime;
+            }
+            else
+            {
+
+                speedX = 0f;
+            }
+        }
+    }
+
+
     private void OnSpacePress(InputAction.CallbackContext ctx)
     {
        
        
     }
 
-    public void OnMove(InputAction.CallbackContext context)
+    public void OnMove(/*InputAction.CallbackContext context*/ InputValue value)
     {
-        var moveInput = context.ReadValue<Vector2>().normalized;
+        var moveInput = value.Get<Vector2>();
 
         if (PlayerNumber == 1 || PlayerNumber == 2)
         {
-            if (transform.position.y >= -2)
+            
+            if (transform.position.y >= -2 && transform.position.y <= 2)
             {
-                speedY = -2f * moveInput.x;
+                speedY =  moveInput.y;
                 // transform.position -= Vector3.up * Time.deltaTime;
             }
             else
@@ -231,10 +313,10 @@ public class CoconutClashPlayer : MonoBehaviour
 
         if (PlayerNumber == 3 || PlayerNumber == 4)
         {
-            if (transform.position.x <= 2)
+            if (transform.position.x >= -2 && transform.position.x <= 2)
             {
-                speedY = -2f * moveInput.y;
-                ///transform.position += Vector3.right * Time.deltaTime;
+                speedX =  moveInput.x;
+                transform.position += Vector3.right * Time.deltaTime;
             }
             else
             {
@@ -254,41 +336,67 @@ public class CoconutClashPlayer : MonoBehaviour
         }
         if (!isAI)
         {
+
+            /*
+
+             if (PlayerNumber==1 || PlayerNumber==2)
+             {
+                 if (transform.position.y >= 2)
+                 {
+                     transform.position = new Vector3(transform.position.x, 2f,0f);
+                     speedY = 0f;
+                 }else if (transform.position.y <= -2)
+                     {
+                         transform.position = new Vector3(transform.position.x, -2f, 0f);
+                         speedY = 0f;
+                     }
+             }
+             else if (PlayerNumber == 3 || PlayerNumber == 4)
+             {
+                 if (transform.position.x >= 2)
+                 {
+                     transform.position = new Vector3(2f, transform.position.y,0f);
+                     speedX = 0f;
+                 }
+                 else if (transform.position.x <= -2)
+                     {
+                         transform.position = new Vector3(-2f, transform.position.y, 0f);
+                         speedX = 0f;
+                     }
+             }*/
+
+            speedX = 0;
+            speedY = 0;
+
+            if (playerInput.actions["Left"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().x < 0)
+            {
+                OnMoveLeft();
+            }
+            else if (playerInput.actions["Right"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().x > 0)
+            {
+                OnMoveRight();
+            }
+            else
+            {
+                speedX = 0f;
+            }
+            if (playerInput.actions["Up"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().y > 0)
+            {
+                OnMoveUp();
+            }
+            else if (playerInput.actions["Down"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().y < 0)
+            {
+                OnMoveDown();
+            }
+            else
+            {
+                speedY = 0f;
+            }
+
             transform.position += new Vector3(speedX, speedY, 0f) * Time.deltaTime;
 
-           
 
-            if (PlayerNumber==1 || PlayerNumber==2)
-            {
-                if (transform.position.y >= 2)
-                {
-                    transform.position = new Vector3(transform.position.x, 2f,0f);
-                    speedY = 0f;
-                }else if (transform.position.y <= -2)
-                    {
-                        transform.position = new Vector3(transform.position.x, -2f, 0f);
-                        speedY = 0f;
-                    }
-            }
-            else if (PlayerNumber == 3 || PlayerNumber == 4)
-            {
-                if (transform.position.x >= 2)
-                {
-                    transform.position = new Vector3(2f, transform.position.y,0f);
-                    speedX = 0f;
-                }
-                else if (transform.position.x <= -2)
-                    {
-                        transform.position = new Vector3(-2f, transform.position.y, 0f);
-                        speedX = 0f;
-                    }
-            }
-
-
-           
-
-
-                if (playerInput.actions["Space"].WasPressedThisFrame())
+            if (playerInput.actions["Space"].WasPressedThisFrame())
                 {
                     if (canThrow)
                     {

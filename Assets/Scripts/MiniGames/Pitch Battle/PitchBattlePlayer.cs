@@ -46,9 +46,9 @@ public class PitchBattlePlayer : MonoBehaviour
             if (playerInput.currentControlScheme == "Gamepad")
             {
 
-                playerInput.actions["Left Stick"].started += OnMove;
+                playerInput.actions["Left Stick"].performed += OnMove;
 
-                playerInput.actions["D-Pad"].started += OnMove;
+                playerInput.actions["D-Pad"].performed += OnMove;
 
 
             }

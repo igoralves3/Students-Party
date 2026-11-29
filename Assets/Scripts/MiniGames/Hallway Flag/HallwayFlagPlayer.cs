@@ -41,9 +41,9 @@ public class HallwayFlagPlayer : MonoBehaviour
             if (playerInput.currentControlScheme == "Gamepad")
             {
 
-                playerInput.actions["Left Stick"].started += OnMove;
+               // playerInput.actions["Left Stick"].performed += OnMove;
 
-                playerInput.actions["D-Pad"].started += OnMove;
+               // playerInput.actions["D-Pad"].performed += OnMove;
 
 
             }
@@ -51,11 +51,11 @@ public class HallwayFlagPlayer : MonoBehaviour
             {
 
                
-                playerInput.actions["Left"].started += OnMoveLeft;
-                playerInput.actions["Left"].canceled += ctx => { speedX = 0f; };
+               // playerInput.actions["Left"].started += OnMoveLeft;
+               // playerInput.actions["Left"].canceled += ctx => { speedX = 0f; };
 
-                playerInput.actions["Right"].started += OnMoveRight;
-                playerInput.actions["Right"].canceled += ctx => { speedX = 0f; };
+               // playerInput.actions["Right"].started += OnMoveRight;
+               // playerInput.actions["Right"].canceled += ctx => { speedX = 0f; };
 
 
             }
@@ -111,6 +111,7 @@ public class HallwayFlagPlayer : MonoBehaviour
                 var gamepad = Gamepad.all[PlayerNumber - 2]; // primeiro controle
                 playerInput.SwitchCurrentControlScheme(gamepad);
             }
+            isAI = false;
         }
         else
         {
@@ -150,23 +151,31 @@ public class HallwayFlagPlayer : MonoBehaviour
             if (!isAI)
             {
                 transform.position += Vector3.right * 2.0f * Time.deltaTime;
-                if (playerInput.actions["Space"].WasPressedThisFrame() && canJump)
+                if ((playerInput.actions["Space"].WasPressedThisFrame()) && canJump)
                 {
                     canJump = false;
                     rb.AddForce(transform.up * 10f, ForceMode2D.Impulse);
                 }
-                /*
-                if (playerInput.actions["Left"].IsPressed())
+                
+                if (
+                    //playerInput.actions["Left"].IsPressed()
+
+                    playerInput.actions["Left"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().x < 0
+                    )
                 {
                     transform.position -= Vector3.right * 3.0f * Time.deltaTime;
                 }
-                else if (playerInput.actions["Right"].IsPressed())
+                else if (
+                    // playerInput.actions["Right"].IsPressed()
+
+                    playerInput.actions["Right"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().x > 0
+                    )
                 {
                     transform.position += Vector3.right * 3.0f * Time.deltaTime;
-                }*/
-                if (speedX != 0) {
-                    transform.position += new Vector3(speedX, 0f, 0f) * 3.0f * Time.deltaTime;
                 }
+              //  if (speedX != 0) {
+                //    transform.position += new Vector3(speedX, 0f, 0f) * 3.0f * Time.deltaTime;
+               // }
             }
             else
             {

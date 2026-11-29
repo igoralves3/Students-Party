@@ -37,16 +37,16 @@ public class GridroomPaintPlayer : MonoBehaviour
 
             if (playerInput.currentControlScheme == "Gamepad")
             {
+                /*
+                playerInput.actions["Left Stick"].performed += OnMove;
 
-                playerInput.actions["Left Stick"].started += OnMove;
-
-                playerInput.actions["D-Pad"].started += OnMove;
-
+                playerInput.actions["D-Pad"].performed += OnMove;
+                */
 
             }
             else
             {
-
+                /*
                 playerInput.actions["Up"].started += OnMoveUp;
                 //playerInput.actions["Up"].canceled += ctx => { speedY = 0f; };
 
@@ -58,7 +58,7 @@ public class GridroomPaintPlayer : MonoBehaviour
 
                 playerInput.actions["Right"].started += OnMoveRight;
                 //playerInput.actions["Right"].canceled += ctx => { speedX = 0f; };
-
+                */
 
             }
         }
@@ -213,6 +213,8 @@ public class GridroomPaintPlayer : MonoBehaviour
                 var gamepad = Gamepad.all[PlayerNumber - 2]; // primeiro controle
                 playerInput.SwitchCurrentControlScheme(gamepad);
             }
+
+            isAI = false;
         }
         else
         {
@@ -275,9 +277,21 @@ public class GridroomPaintPlayer : MonoBehaviour
         if (!isAI)
         {
             if (canChange)
-            {/*
+            {
+                Vector2 input = playerInput.actions["Stick"].ReadValue<Vector2>();
 
-                if (playerInput.actions["Left"].IsPressed())
+                Vector2 direction = Vector2.zero;
+
+                if (Mathf.Abs(input.x) > Mathf.Abs(input.y))
+                {
+                    direction.x = Mathf.Sign(input.x);
+                }
+                else if (Mathf.Abs(input.y) > 0)
+                {
+                    direction.y = Mathf.Sign(input.y);
+                }
+
+                if (playerInput.actions["Left"].IsPressed() || direction.x < 0)
                 {
                     canChange = false;
                     if (dirX != 1f)
@@ -287,10 +301,7 @@ public class GridroomPaintPlayer : MonoBehaviour
 
                         transform.position = new Vector3(transform.position.x, currentTile.transform.position.y, 0f);
                     }
-                }
-                
-
-                if (playerInput.actions["Right"].IsPressed())
+                }else  if (playerInput.actions["Right"].IsPressed() || direction.x > 0)
                 {
                     canChange = false;
                     if (dirX != -1f)
@@ -301,7 +312,7 @@ public class GridroomPaintPlayer : MonoBehaviour
                         transform.position = new Vector3(transform.position.x, currentTile.transform.position.y, 0f);
                     }
                 }
-                if (playerInput.actions["Up"].IsPressed())
+                else if (playerInput.actions["Up"].IsPressed() || direction.y > 0)
                 {
                     canChange = false;
                     if (dirY != -1f)
@@ -313,7 +324,7 @@ public class GridroomPaintPlayer : MonoBehaviour
                         transform.position = new Vector3(currentTile.transform.position.x, transform.position.y, 0f);
                     }
                 }
-                if (playerInput.actions["Down"].IsPressed())
+                else if (playerInput.actions["Down"].IsPressed() || direction.y < 0)
                 {
                     canChange = false;
                     if (dirY != 1f)
@@ -325,7 +336,7 @@ public class GridroomPaintPlayer : MonoBehaviour
                         transform.position = new Vector3(currentTile.transform.position.x, transform.position.y, 0f);
                     }
                 }
-            }*/
+            
             }
         }
         else
@@ -393,7 +404,7 @@ public class GridroomPaintPlayer : MonoBehaviour
             posX += (int)dirX;
             posY -= (int)dirY;
 
-        }
+    }
 
         void OnCollisionEnter2D(Collision2D col)
         {
@@ -408,7 +419,13 @@ public class GridroomPaintPlayer : MonoBehaviour
                 {
                     dirY = -dirY;
                 }
-            }
+
+            var d = speed * Time.deltaTime;
+            transform.position += new Vector3(dirX, dirY, 0f) * d;
+
+            posX += (int)dirX;
+            posY -= (int)dirY;
+        }
             if (col.gameObject.tag == "Wall")
             {
                 var t = col.gameObject.transform;
@@ -420,7 +437,13 @@ public class GridroomPaintPlayer : MonoBehaviour
                 {
                     dirY = -dirY;
                 }
-            }
+
+            var d = speed * Time.deltaTime;
+            transform.position += new Vector3(dirX, dirY, 0f) * d;
+
+            posX += (int)dirX;
+            posY -= (int)dirY;
+        }
 
 
         }

@@ -62,15 +62,16 @@ public class BagCapturePlayer : MonoBehaviour
 
             if (playerInput.currentControlScheme == "Gamepad")
             {
+                /*
+                playerInput.actions["Left Stick"].performed += OnMove;
 
-                playerInput.actions["Left Stick"].started += OnMove;
-
-                playerInput.actions["D-Pad"].started += OnMove;
-
+                playerInput.actions["D-Pad"].performed += OnMove;
+                */
                 
             }
             else
             {
+                /*
                 playerInput.actions["Up"].started += OnMoveUp;
                 playerInput.actions["Up"].canceled += ctx => { if (speedY > 0) speedY = 0f; };
 
@@ -82,7 +83,7 @@ public class BagCapturePlayer : MonoBehaviour
 
                 playerInput.actions["Right"].started += OnMoveRight;
                 playerInput.actions["Right"].canceled += ctx => { if (speedX > 0) speedX = 0f; };
-
+                */
 
             }
         }
@@ -130,6 +131,36 @@ public class BagCapturePlayer : MonoBehaviour
              
     }
 
+    private void OnMoveUp()
+    {
+
+
+        speedY = speed;
+
+
+    }
+
+    private void OnMoveDown()
+    {
+
+        speedY = -speed;
+
+    }
+
+    private void OnMoveLeft()
+    {
+
+        speedX = -speed;
+
+    }
+
+    private void OnMoveRight()
+    {
+
+        speedX = speed;
+
+    }
+
     // Start is called before the first frame update
     void Start()
     {
@@ -151,6 +182,8 @@ public class BagCapturePlayer : MonoBehaviour
                 var gamepad = Gamepad.all[PlayerNumber - 2]; // primeiro controle
                 playerInput.SwitchCurrentControlScheme(gamepad);
             }
+
+            isAI = false;
         }
         else
         {
@@ -237,10 +270,36 @@ public class BagCapturePlayer : MonoBehaviour
         if (!isAI)
         {
 
-            /*
+            speedX = 0;
+            speedY = 0;
+
+            if (playerInput.actions["Left"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().x < 0)
+            {
+                OnMoveLeft();
+            }
+            else if (playerInput.actions["Right"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().x > 0)
+            {
+                OnMoveRight();
+            }
+            else
+            {
+                speedX = 0f;
+            }
+            if (playerInput.actions["Up"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().y > 0)
+            {
+                OnMoveUp();
+            }
+            else if (playerInput.actions["Down"].IsPressed() || playerInput.actions["Stick"].ReadValue<Vector2>().y < 0)
+            {
+                OnMoveDown();
+            }
+            else
+            {
+                speedY = 0f;
+            }
 
 
-                  if (speedX < 0)
+            if (speedX < 0)
                   {
                       transform.position -= Vector3.right * speed * Time.deltaTime;
 
@@ -261,7 +320,7 @@ public class BagCapturePlayer : MonoBehaviour
                       transform.position -= Vector3.up * speed * Time.deltaTime;
 
                   }
-            */
+            
             Vector3 move = new Vector3(speedX, speedY, 0).normalized;
             move = Vector3.ClampMagnitude(move, 1f);
             //Debug.Log("Speed " + move + " " + PlayerNumber);
